@@ -26,6 +26,38 @@
         <div class="container">
             <h2>programmation</h2>
             <p>Crées vos programmes personaliser</p>
+            <button onclick="envoyer('fenetre','fermee')">Fermer</button>
+<button onclick="envoyer('fenetre','auto')">Auto</button>
+<button onclick="envoyer('arrosage','on')">Arroser 20 s</button>
+
+<label>Température max : <input id="tmax" type="number" value="28"></label>
+<button onclick="reglage()">Enregistrer</button>
+
+<script>
+const BASE = "https://growlink-533e1-default-rtdb.europe-west1.firebasedatabase.app/";
+
+function envoyer(nom, valeur) {
+  fetch(`${BASE}/commandes/${nom}.json`, {
+    method: "PUT",
+    body: JSON.stringify(valeur)
+  });
+}
+
+function reglage() {
+  const v = Number(document.getElementById("tmax").value);
+  fetch(`${BASE}/reglages/temp_max.json`, {
+    method: "PUT",
+    body: JSON.stringify(v)
+  });
+}
+
+function ajouterProgramme(heure, duree) {
+  fetch(`${BASE}/programmes/arrosage.json`, {
+    method: "POST",
+    body: JSON.stringify({heure, duree})
+  });
+}
+    </script>
         </div>
     </section>
 

@@ -8,15 +8,160 @@
 </head>
 <body>
 
+
+<section id="programmes">
+  <h2>Mes programmes</h2>
+
+  <form id="form-prog">
+    <div class="ligne">
+      <label>Action
+        <select id="p-action">
+          <option value="arrosage">Arroser</option>
+          <option value="ouvrir">Ouvrir la fenêtre</option>
+          <option value="fermer">Fermer la fenêtre</option>
+        </select>
+      </label>
+      <label>Heure
+        <input id="p-heure" type="time" value="08:00" required>
+      </label>
+      <label id="bloc-duree">Durée (secondes, max 60)
+        <input id="p-duree" type="number" min="1" max="60" value="20">
+      </label>
+    </div>
+
+    <div class="ligne">
+      <div class="jours" id="p-jours" role="group" aria-label="Jours de la semaine">
+        <label><input type="checkbox" value="0" checked> Lun</label>
+        <label><input type="checkbox" value="1" checked> Mar</label>
+        <label><input type="checkbox" value="2" checked> Mer</label>
+        <label><input type="checkbox" value="3" checked> Jeu</label>
+        <label><input type="checkbox" value="4" checked> Ven</label>
+        <label><input type="checkbox" value="5" checked> Sam</label>
+        <label><input type="checkbox" value="6" checked> Dim</label>
+      </div>
+    </div>
+
+    <button type="submit">Ajouter le programme</button>
+    <p class="msg" id="p-msg" role="status"></p>
+  </form>
+
+  <div id="liste" aria-live="polite"></div>
+</section>
+
+<script>
+(function () {
+  const BASE = "https://TON-URL-FIREBASE";            // <-- à modifier
+  const CHEMIN = BASE + "/programmes";
+  const NOMS_JOURS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const NOMS_ACTIONS = { arrosage: "Arroser", ouvrir: "Ouvrir la fenêtre", fermer: "Fermer la fenêtre" };
+
+  const form = document.getElementById("form-prog");
+  const liste = document.getElementById("liste");
+  const msg = document.getElementById("p-msg");
+  const action = document.getElementById("p-action");
+
+  // la durée n'a de sens que pour l'arrosage
+  action.addEventListener("change", () => {
+    document.getElementById("bloc-duree").style.display = action.value === "arrosage" ? "" : "none";
+  });
+
+  function afficherMsg(texte) { msg.textContent = texte; setTimeout(() => msg.textContent = "", 3000); }
+
+  async function charger() {
+    try {
+      const r = await fetch(CHEMIN + ".json");
+      const data = await r.json();
+      dessiner(data || {});
+    } catch (e) {
+      liste.textContent = "Impossible de charger les programmes.";
+    }
+  }
+
+  function dessiner(data) {
+    liste.textContent = "";
+    const ids = Object.keys(data).sort((a, b) => (data[a].heure || "").localeCompare(data[b].heure || ""));
+    if (ids.length === 0) {
+      liste.textContent = "Aucun programme pour l'instant. Ajoute le premier ci-dessus.";
+      return;
+    }
+    ids.forEach(id => {
+      const p = data[id];
+      const div = document.createElement("div");
+      div.className = "prog" + (p.actif === false ? " inactif" : "");
+
+      const info = document.createElement("div");
+      const titre = document.createElement("strong");
+      titre.textContent = p.heure + " : " + (NOMS_ACTIONS[p.action] || p.action) +
+        (p.action === "arrosage" ? " (" + p.duree + " s)" : "");
+      const jours = document.createElement("small");
+      jours.textContent = (p.jours && p.jours.length === 7) ? "Tous les jours"
+        : (p.jours || []).map(j => NOMS_JOURS[j]).join(", ");
+      info.append(titre, jours);
+
+      const boutons = document.createElement("div");
+      const bTog = document.createElement("button");
+      bTog.className = "sec"; bTog.type = "button";
+      bTog.textContent = p.actif === false ? "Activer" : "Désactiver";
+      bTog.onclick = () => modifier(id, { actif: p.actif === false });
+      const bSup = document.createElement("button");
+      bSup.className = "sup"; bSup.type = "button"; bSup.textContent = "Supprimer";
+      bSup.onclick = () => supprimer(id);
+      boutons.append(bTog, " ", bSup);
+
+      div.append(info, boutons);
+      liste.append(div);
+    });
+  }
+
+  async function modifier(id, changements) {
+    await fetch(`${CHEMIN}/${id}.json`, { method: "PATCH", body: JSON.stringify(changements) });
+    charger();
+  }
+
+  async function supprimer(id) {
+    if (!confirm("Supprimer ce programme ?")) return;
+    await fetch(`${CHEMIN}/${id}.json`, { method: "DELETE" });
+    charger();
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const jours = [...document.querySelectorAll("#p-jours input:checked")].map(c => Number(c.value));
+    if (jours.length === 0) { afficherMsg("Choisis au moins un jour."); return; }
+
+    let duree = Number(document.getElementById("p-duree").value);
+    duree = Math.max(1, Math.min(60, duree || 20));          // sécurité : 1 à 60 s
+
+    const prog = {
+      action: action.value,
+      heure: document.getElementById("p-heure").value,       // "HH:MM"
+      duree: duree,
+      jours: jours,                                           // 0 = lundi ... 6 = dimanche
+      actif: true
+    };
+
+    try {
+      await fetch(CHEMIN + ".json", { method: "POST", body: JSON.stringify(prog) });
+      afficherMsg("Programme ajouté.");
+      charger();
+    } catch (err) {
+      afficherMsg("Erreur : programme non enregistré.");
+    }
+  });
+
+  charger();
+})();
+</script>
+
     <header>
         <div class="container">
             <div class="logo">GROWLINK</div>
             <nav>
                 <ul>
-                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="Accueil.html">Accueil</a></li>
                     <li><a href="Stats.html">Stats</a></li>
-                    <li><a href="Geston manuelle.html">Gestion manuelle</a></li>
-                    <li><a href="Programmation.html">Programmation</a></li>
+                    <li><a href="Gestion manuelle.html">Gestion manuelle</a></li>
+                    <li><a href="programmation.html">Programmation</a></li>
                 </ul>
             </nav>
         </div>
@@ -24,9 +169,10 @@
 
     <section class="services">
         <div class="container">
-            <h2>programmation</h2>
+            <h2>programation</h2>
             <p>Crées vos programmes personaliser</p>
-            <button onclick="envoyer('fenetre','fermee')">Fermer</button>
+            <button onclick="envoyer('fenetre','ouverte')">Ouvrir</button>
+<button onclick="envoyer('fenetre','fermee')">Fermer</button>
 <button onclick="envoyer('fenetre','auto')">Auto</button>
 <button onclick="envoyer('arrosage','on')">Arroser 20 s</button>
 
@@ -57,7 +203,7 @@ function ajouterProgramme(heure, duree) {
     body: JSON.stringify({heure, duree})
   });
 }
-    </script>
+</script>
         </div>
     </section>
 

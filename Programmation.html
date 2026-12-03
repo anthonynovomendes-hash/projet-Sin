@@ -48,7 +48,30 @@
   <div id="liste" aria-live="polite"></div>
 </section>
 
-<script>
+
+
+    <header>
+        <div class="container">
+            <div class="logo">GROWLINK</div>
+            <nav>
+                <ul>
+                    <li><a href="Accueil.html">Accueil</a></li>
+                    <li><a href="Stats.html">Stats</a></li>
+                    <li><a href="Gestion_manuelle.html">Gestion manuelle</a></li>
+                    <li><a href="programmation.html">Programmation</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="services">
+        <div class="container">
+            <h2>Programmation</h2>
+            <p>Crées vos programmes personaliser</p>
+        
+           
+        </div>
+        <script>
 (function () {
   const BASE = "https://TON-URL-FIREBASE";            // <-- à modifier
   const CHEMIN = BASE + "/programmes";
@@ -151,60 +174,7 @@
 
   charger();
 })();
-</script>
-
-    <header>
-        <div class="container">
-            <div class="logo">GROWLINK</div>
-            <nav>
-                <ul>
-                    <li><a href="Accueil.html">Accueil</a></li>
-                    <li><a href="Stats.html">Stats</a></li>
-                    <li><a href="Gestion manuelle.html">Gestion manuelle</a></li>
-                    <li><a href="programmation.html">Programmation</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
-    <section class="services">
-        <div class="container">
-            <h2>programation</h2>
-            <p>Crées vos programmes personaliser</p>
-            <button onclick="envoyer('fenetre','ouverte')">Ouvrir</button>
-<button onclick="envoyer('fenetre','fermee')">Fermer</button>
-<button onclick="envoyer('fenetre','auto')">Auto</button>
-<button onclick="envoyer('arrosage','on')">Arroser 20 s</button>
-
-<label>Température max : <input id="tmax" type="number" value="28"></label>
-<button onclick="reglage()">Enregistrer</button>
-
-<script>
-const BASE = "https://growlink-533e1-default-rtdb.europe-west1.firebasedatabase.app/";
-
-function envoyer(nom, valeur) {
-  fetch(`${BASE}/commandes/${nom}.json`, {
-    method: "PUT",
-    body: JSON.stringify(valeur)
-  });
-}
-
-function reglage() {
-  const v = Number(document.getElementById("tmax").value);
-  fetch(`${BASE}/reglages/temp_max.json`, {
-    method: "PUT",
-    body: JSON.stringify(v)
-  });
-}
-
-function ajouterProgramme(heure, duree) {
-  fetch(`${BASE}/programmes/arrosage.json`, {
-    method: "POST",
-    body: JSON.stringify({heure, duree})
-  });
-}
-</script>
-        </div>
+</script> 
     </section>
 
     <footer>
